@@ -4,6 +4,7 @@
 #pragma endian big
 
 import std.mem;
+import type.magic;
 
 enum SegmentType : u8{
     PaletteDefinitionSegment=0x14,
@@ -98,7 +99,7 @@ struct ObjectDefinitionSegment{
 
 
 struct PGSHeader{
-    char magicNumber[2];
+    type::Magic<"PG"> header;
     u32 presentationTimeStamp;
     u32 decodingTimeStamp;
     SegmentType segmentType;
