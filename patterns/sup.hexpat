@@ -25,17 +25,17 @@ enum PaletteUpdateFlag : u8 {
     False=0x00,
     True=0x80
 };
-enum ObjectCroppedFlag : u8{
-    True=0x40,
-    False=0x00
+bitfield ObjectCompositionFlag{
+    cropped: 1;
+    forced: 1;
 };
 struct CompositionObject{
     u16 objectID;
     u8 windowID;
-    ObjectCroppedFlag objectCroppedFlag;
+    ObjectCompositionFlag objectCompositionFlag;
     u16 objectHorizontalPosition;
     u16 objectVerticalPosition;
-    if (objectCroppedFlag == ObjectCroppedFlag::True){
+    if (objectCompositionFlag.cropped){
         u16 objectCroppingHorizontalPosition;
         u16 objectCroppingVerticalPosition;
         u16 objectCroppingWidth;
