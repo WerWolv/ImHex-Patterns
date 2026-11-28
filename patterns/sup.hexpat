@@ -6,6 +6,60 @@
 import std.mem;
 import type.magic;
 
+bitfield PGSRLEMeta {
+    padding : 1;
+    isLong : 1;
+};
+bitfield PGSMetaShort{
+    hasColor : 1;
+    isLong : 1;
+    length: 6;
+};
+bitfield PGSMetaLong{
+    hasColor : 1;
+    isLong : 1;
+    length: 14;
+};
+
+u24 PGSRLELineLength = 0;
+struct PGSRLEEntry{
+    u8 paletteId;
+    if (paletteId == 0) {
+        PGSRLEMeta lengthMeta [[no_unique_address,hidden]];
+        if (lengthMeta.isLong){
+            PGSMetaLong metadata [[inline]];
+            if (metadata.hasColor) {
+                u8 actualPaletteId;
+            }
+            PGSRLELineLength += metadata.length;
+        }
+        else{
+            PGSMetaShort metadata [[inline]];
+            if (metadata.hasColor){
+                u8 actualPaletteId;
+            }
+            PGSRLELineLength += metadata.length;
+        }
+    }
+    else{
+        PGSRLELineLength += 1;
+    }
+};
+
+u24 PGSRLELineCount = 0;
+struct PGSRLELine<auto W>{
+    PGSRLEEntry entries[while(PGSRLELineLength < W)];
+    type::Magic<"\x00\x00"> eol;
+    PGSRLELineLength = 0;
+    PGSRLELineCount += 1;
+};
+
+struct PGSRLEData<auto W, auto H>{
+    PGSRLELine<W> lines[while(PGSRLELineCount < H)];
+    PGSRLELineCount = 0;
+};
+
+
 enum SegmentType : u8{
     PaletteDefinitionSegment=0x14,
     ObjectDefinitionSegment=0x15,
