@@ -54,14 +54,16 @@ struct PresentationCompositionSegment{
     CompositionObject compositionObject[numberOfCompositionObjects];
 };
 
-
-struct WindowDefinitionSegment{
-    u8 numberOfWindows;
+struct WindowDefinitionObject{
     u8 windowID;
     u16 windowHorizontalPosition;
     u16 windowVerticalPosition;
     u16 windowWidth;
     u16 windowHeight;
+};
+struct WindowDefinitionSegment{
+    u8 numberOfWindows;
+    WindowDefinitionObject windows[numberOfWindows];
 };
 
 fn paletteCount(){
