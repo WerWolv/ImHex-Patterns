@@ -83,20 +83,30 @@ struct PaletteDefinitionSegment{
     PaletteEntry paletteEntry[paletteCount()];
 };
 
-
-enum LastInSequenceFlag : u8{
-    LastInSequence=0x40,
-    FirstInSequence=0x80,
-    FirstAndLastsInSequence=0xC0
+bitfield PGSODSSequenceFlag{
+    first: 1;
+    last: 1;
+    padding:6;
 };
-struct ObjectDefinitionSegment{
+struct ObjectDefinitionSegment<auto size>{
+    u32 temp = $;
     u16 objectID;
     u8 objectVersionNumber;
-    LastInSequenceFlag lastInSequenceFlag;
+    PGSODSSequenceFlag sequenceFlag;
     u24 objectDataLength;
-    //u16 width;
-    //u16 height;
-    u8 objectData[objectDataLength];
+    if (sequenceFlag.first){
+        u16 width;
+        u16 height;
+        if (sequenceFlag.last) {
+            u8 objectData[objectDataLength - 4];
+        }
+        else{
+            u8 objectData[size - ($ - temp)];
+        }
+    }
+    else{
+        u8 objectData[size - ($ - temp)];
+    }
 };
 
 
@@ -112,7 +122,7 @@ struct PGSSegment{
     PGSHeader header;
     match(header.segmentType){
         (0x14): PaletteDefinitionSegment paletteDefinitionSegment;
-        (0x15): ObjectDefinitionSegment objectDefinitionSegment;
+        (0x15): ObjectDefinitionSegment<header.segmentSize> objectDefinitionSegment;
         (0x16): PresentationCompositionSegment presentationCompositionSegment;
         (0x17): WindowDefinitionSegment windowDefinitionSegment;
     }
