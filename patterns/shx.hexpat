@@ -41,8 +41,8 @@ struct Header {
 };
 
 struct Record  {
-    u32 offset;
-    u32 content_length;
+    be u32 offset; // fixed: in 16-bit words
+    be u32 content_length; // fixed: in 16-bit words
 };
 
 struct IndexFile {
