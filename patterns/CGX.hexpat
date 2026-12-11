@@ -1,6 +1,8 @@
 #pragma author Li
 #pragma description PlayStation Mobile Shader
+#pragma magic [58 47 43 2E] @ 0x00
 
+import type.magic;
 import std.io;
 
 enum ShaderUniformType : u32 {
@@ -64,7 +66,7 @@ struct CGXVariantTableEntry {
 
 
 struct CgxHeader {
-    char magic[4];
+    type::Magic<"XGC."> magic;
     char cgVer[4];
     char glesVer[4];
     u32 flags;
