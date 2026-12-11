@@ -5,6 +5,13 @@
 import type.magic;
 import std.io;
 
+struct Vector4 {
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
 enum ShaderUniformType : u32 {
     None = 0x0,
     Float = 0x100,
@@ -38,13 +45,16 @@ struct CGXVariant {
 struct CGXUniform {
     u32 uniformNamePtr;
     u32 typeNamePtr;
-    u32 unk1;
+    u32 valuePtr;
     ShaderUniformType type;
     u32 size;
     u32 flags;
     
     char name[] @ uniformNamePtr;
     char typeName[] @ typeNamePtr;
+    if(valuePtr != 0) {
+        Vector4 value @ valuePtr;    
+    }
 };
 
 struct CGXVariantTableEntry {
