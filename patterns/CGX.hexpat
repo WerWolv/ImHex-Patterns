@@ -1,7 +1,16 @@
 #pragma author Li
 #pragma description PlayStation Mobile Shader
+#pragma magic [58 47 43 2E] @ 0x00
 
+import type.magic;
 import std.io;
+
+struct Vector4 {
+    float x;
+    float y;
+    float z;
+    float w;
+};
 
 enum ShaderUniformType : u32 {
     None = 0x0,
@@ -36,13 +45,16 @@ struct CGXVariant {
 struct CGXUniform {
     u32 uniformNamePtr;
     u32 typeNamePtr;
-    u32 unk1;
+    u32 valuePtr;
     ShaderUniformType type;
     u32 size;
     u32 flags;
     
     char name[] @ uniformNamePtr;
     char typeName[] @ typeNamePtr;
+    if(valuePtr != 0) {
+        Vector4 value @ valuePtr;    
+    }
 };
 
 struct CGXVariantTableEntry {
@@ -64,7 +76,7 @@ struct CGXVariantTableEntry {
 
 
 struct CgxHeader {
-    char magic[4];
+    type::Magic<"XGC."> magic;
     char cgVer[4];
     char glesVer[4];
     u32 flags;
