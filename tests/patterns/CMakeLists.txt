@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19)
 
 project(patterns_tests)
 
 set(TOP_LEVEL "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
-file(GLOB PATTERNS
+file(GLOB_RECURSE PATTERNS
     "${TOP_LEVEL}/patterns/*.hexpat"
 )
 
@@ -21,7 +21,7 @@ set_target_properties(patterns_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE
 
 message(STATUS "Adding Pattern Tests")
 foreach (pattern IN LISTS PATTERNS)
-    get_filename_component(PATTERN_NAME ${pattern} NAME)
+    file(RELATIVE_PATH PATTERN_NAME "${TOP_LEVEL}/patterns" "${pattern}")
 
     file(GLOB TEST_FILES "${CMAKE_CURRENT_SOURCE_DIR}/test_data/${PATTERN_NAME}/*")
     if (NOT TEST_FILES)
@@ -31,15 +31,15 @@ foreach (pattern IN LISTS PATTERNS)
 
     if (TEST_FILES)
         foreach (TEST_FILE IN LISTS TEST_FILES)
-            get_filename_component(TEST_FILENAME ${TEST_FILE} NAME)
+            get_filename_component(TEST_FILENAME "${TEST_FILE}" NAME)
             set(TEST_NAME "Patterns/${PATTERN_NAME}/${TEST_FILENAME}")
-            add_test(NAME ${TEST_NAME} COMMAND patterns_tests "${PATTERN_NAME}" "${pattern}" "${PATTERN_INCLUDES}" "${TEST_FILE}" WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-            set_tests_properties(${TEST_NAME} PROPERTIES SKIP_RETURN_CODE 77)
+            add_test(NAME "${TEST_NAME}" COMMAND patterns_tests "${PATTERN_NAME}" "${pattern}" "${PATTERN_INCLUDES}" "${TEST_FILE}" WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+            set_tests_properties("${TEST_NAME}" PROPERTIES SKIP_RETURN_CODE 77)
         endforeach ()
     else ()
         set(TEST_NAME "Patterns/${PATTERN_NAME}")
-        add_test(NAME ${TEST_NAME} COMMAND patterns_tests "${PATTERN_NAME}" "${pattern}" "${PATTERN_INCLUDES}" WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-        set_tests_properties(${TEST_NAME} PROPERTIES SKIP_RETURN_CODE 77)
+        add_test(NAME "${TEST_NAME}" COMMAND patterns_tests "${PATTERN_NAME}" "${pattern}" "${PATTERN_INCLUDES}" WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+        set_tests_properties("${TEST_NAME}" PROPERTIES SKIP_RETURN_CODE 77)
         message(STATUS "  No test file available for ${PATTERN_NAME} pattern")
     endif ()
 endforeach ()
