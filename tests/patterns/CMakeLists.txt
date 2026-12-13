@@ -4,7 +4,7 @@ project(patterns_tests)
 
 set(TOP_LEVEL "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
-file(GLOB PATTERNS
+file(GLOB_RECURSE PATTERNS
     "${TOP_LEVEL}/patterns/*.hexpat"
 )
 
@@ -21,7 +21,7 @@ set_target_properties(patterns_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE
 
 message(STATUS "Adding Pattern Tests")
 foreach (pattern IN LISTS PATTERNS)
-    get_filename_component(PATTERN_NAME ${pattern} NAME)
+    file(RELATIVE_PATH PATTERN_NAME "${TOP_LEVEL}/patterns" "${pattern}")
 
     file(GLOB TEST_FILES "${CMAKE_CURRENT_SOURCE_DIR}/test_data/${PATTERN_NAME}/*")
     if (NOT TEST_FILES)
