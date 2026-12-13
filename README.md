@@ -274,7 +274,13 @@ Everything will immediately show up in ImHex's Content Store and gets bundled wi
 | VOX | | [`patterns/vox.hexpat`](patterns/vox.hexpat) | MagicaVoxel scene description format |
 | WAV  | `audio/x-wav`  | [`patterns/wav.hexpat`](patterns/wav.hexpat)  | RIFF header, WAVE header, PCM header |
 | WAS | | [`patterns/was_oskasoftware.hexpat`](patterns/was_oskasoftware.hexpat) | Oska Software DeskMates WAS/WA3 (WAVE/MP3 Set) file
+<<<<<<< Updated upstream
 | WAD | | [`patterns/wad.hexpat`](patterns/wad.hexpat) | DOOM WAD Archive |
+||||||| Stash base
+| WAD |`application/x-doom-wad` | [`patterns/wad.hexpat`](patterns/wad.hexpat) | DOOM WAD Archive |
+=======
+| WAD |`application/x-doom-wad` | [`patterns/wad.hexpat`](patterns/Doom/wad.hexpat) | DOOM WAD Archive |
+>>>>>>> Stashed changes
 | WebP | `image/webp` | [`patterns/webp.hexpat`](patterns/webp.hexpat) | Google WebP image |
 | WFM | | [`patterns/wfm.hexpat`](patterns/wfm.hexpat) | Tektronix waveform file |
 | XBEH | `audio/x-xbox-executable` | [`patterns/xbeh.hexpat`](patterns/xbeh.hexpat) | Xbox executable |
