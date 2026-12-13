@@ -93,6 +93,7 @@ Everything will immediately show up in ImHex's Content Store and gets bundled wi
 | DMP | | [`patterns/dmp64.hexpat`](patterns/dmp64.hexpat) | Windows Kernel Dump(DMP64) |
 | DOS | `application/x-dosexec` |  [`patterns/dos.hexpat`](patterns/dos.hexpat) | 16-bit real mode DOS EXE files |
 | DOTNET_BinaryFormatter | | [`patterns/dotnet_binaryformatter.hexpat`](patterns/dotnet_binaryformatter.hexpat) | .NET BinaryFormatter |
+| Doom Blockmap Lump | | [`patterns/Doom/blockmap.hexpat`](patterns/Doom/blockmap.hexpat) | Collision data for Doom maps |
 | DPAPI_Blob | | [`patterns/dpapblob.hexpat`](patterns/dpapiblob.hexpat) | Data protection API Blob File Format |
 | DPAPI_MasterKey | | [`patterns/dpapimasterkey.hexpat`](patterns/dpapimasterkey.hexpat) | Data protection API MasterKey |
 | DS_Store | | [`patterns/dsstore.hexpat`](patterns/dsstore.hexpat) | .DS_Store file format |
@@ -149,7 +150,7 @@ Everything will immediately show up in ImHex's Content Store and gets bundled wi
 | IPS | | [`patterns/ips.hexpat`](patterns/ips.hexpat) | IPS (International Patching System) files |
 | ISO | `application/x-iso9660-image` | [`patterns/iso.hexpat`](patterns/iso.hexpat) | ISO 9660 file system |
 | Java Class | `application/x-java-applet` | [`patterns/java_class.hexpat`](patterns/java_class.hexpat) | Java Class files |
-| Job File   |  | [`patterns/job.hexpat`](patterns/job.hexpat) | TaskScheduler v1.0 Job File | 
+| Job File   |  | [`patterns/job.hexpat`](patterns/job.hexpat) | TaskScheduler v1.0 Job File |
 | JPEG | `image/jpeg` | [`patterns/jpeg.hexpat`](patterns/jpeg.hexpat) | JPEG Image Format |
 | keytab | | [`patterns/keytab.hexpat`](patterns/keytab.hexpat) | MIT Kerberos 5 keytab file |
 | Kindle Update | | [`patterns/kindle_update.hexpat`](patterns/kindle_update.hexpat) | Kindle Update Package |
