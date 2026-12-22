@@ -4,6 +4,61 @@
 #pragma endian big
 
 import std.mem;
+import type.magic;
+
+bitfield PGSRLEMeta {
+    padding : 1;
+    isLong : 1;
+};
+bitfield PGSMetaShort{
+    hasColor : 1;
+    isLong : 1;
+    length: 6;
+};
+bitfield PGSMetaLong{
+    hasColor : 1;
+    isLong : 1;
+    length: 14;
+};
+
+u24 PGSRLELineLength = 0;
+struct PGSRLEEntry{
+    u8 paletteId;
+    if (paletteId == 0) {
+        PGSRLEMeta lengthMeta [[no_unique_address,hidden]];
+        if (lengthMeta.isLong){
+            PGSMetaLong metadata [[inline]];
+            if (metadata.hasColor) {
+                u8 actualPaletteId;
+            }
+            PGSRLELineLength += metadata.length;
+        }
+        else{
+            PGSMetaShort metadata [[inline]];
+            if (metadata.hasColor){
+                u8 actualPaletteId;
+            }
+            PGSRLELineLength += metadata.length;
+        }
+    }
+    else{
+        PGSRLELineLength += 1;
+    }
+};
+
+u24 PGSRLELineCount = 0;
+struct PGSRLELine<auto W>{
+    PGSRLEEntry entries[while(PGSRLELineLength < W)];
+    type::Magic<"\x00\x00"> eol;
+    PGSRLELineLength = 0;
+    PGSRLELineCount += 1;
+};
+
+struct PGSRLEData<auto W, auto H>{
+    PGSRLELine<W> lines[while(PGSRLELineCount < H)];
+    PGSRLELineCount = 0;
+};
+
 
 enum SegmentType : u8{
     PaletteDefinitionSegment=0x14,
@@ -24,17 +79,17 @@ enum PaletteUpdateFlag : u8 {
     False=0x00,
     True=0x80
 };
-enum ObjectCroppedFlag : u8{
-    True=0x40,
-    False=0x00
+bitfield ObjectCompositionFlag{
+    cropped: 1;
+    forced: 1;
 };
 struct CompositionObject{
     u16 objectID;
     u8 windowID;
-    ObjectCroppedFlag objectCroppedFlag;
+    ObjectCompositionFlag objectCompositionFlag;
     u16 objectHorizontalPosition;
     u16 objectVerticalPosition;
-    if (objectCroppedFlag == ObjectCroppedFlag::True){
+    if (objectCompositionFlag.cropped){
         u16 objectCroppingHorizontalPosition;
         u16 objectCroppingVerticalPosition;
         u16 objectCroppingWidth;
@@ -53,14 +108,16 @@ struct PresentationCompositionSegment{
     CompositionObject compositionObject[numberOfCompositionObjects];
 };
 
-
-struct WindowDefinitionSegment{
-    u8 numberOfWindows;
+struct WindowDefinitionObject{
     u8 windowID;
     u16 windowHorizontalPosition;
     u16 windowVerticalPosition;
     u16 windowWidth;
     u16 windowHeight;
+};
+struct WindowDefinitionSegment{
+    u8 numberOfWindows;
+    WindowDefinitionObject windows[numberOfWindows];
 };
 
 fn paletteCount(){
@@ -80,25 +137,35 @@ struct PaletteDefinitionSegment{
     PaletteEntry paletteEntry[paletteCount()];
 };
 
-
-enum LastInSequenceFlag : u8{
-    LastInSequence=0x40,
-    FirstInSequence=0x80,
-    FirstAndLastsInSequence=0xC0
+bitfield PGSODSSequenceFlag{
+    first: 1;
+    last: 1;
+    padding:6;
 };
-struct ObjectDefinitionSegment{
+struct ObjectDefinitionSegment<auto size>{
+    u32 temp = $;
     u16 objectID;
     u8 objectVersionNumber;
-    LastInSequenceFlag lastInSequenceFlag;
+    PGSODSSequenceFlag sequenceFlag;
     u24 objectDataLength;
-    //u16 width;
-    //u16 height;
-    u8 objectData[objectDataLength];
+    if (sequenceFlag.first){
+        u16 width;
+        u16 height;
+        if (sequenceFlag.last) {
+            u8 objectData[objectDataLength - 4];
+        }
+        else{
+            u8 objectData[size - ($ - temp)];
+        }
+    }
+    else{
+        u8 objectData[size - ($ - temp)];
+    }
 };
 
 
 struct PGSHeader{
-    char magicNumber[2];
+    type::Magic<"PG"> header;
     u32 presentationTimeStamp;
     u32 decodingTimeStamp;
     SegmentType segmentType;
@@ -109,7 +176,7 @@ struct PGSSegment{
     PGSHeader header;
     match(header.segmentType){
         (0x14): PaletteDefinitionSegment paletteDefinitionSegment;
-        (0x15): ObjectDefinitionSegment objectDefinitionSegment;
+        (0x15): ObjectDefinitionSegment<header.segmentSize> objectDefinitionSegment;
         (0x16): PresentationCompositionSegment presentationCompositionSegment;
         (0x17): WindowDefinitionSegment windowDefinitionSegment;
     }
