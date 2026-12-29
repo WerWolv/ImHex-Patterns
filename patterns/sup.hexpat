@@ -194,9 +194,9 @@ struct PGSSegment{
         (0x15): ObjectDefinitionSegment<header.segmentSize> objectDefinitionSegment;
         (0x16): PresentationCompositionSegment presentationCompositionSegment;
         (0x17): WindowDefinitionSegment windowDefinitionSegment;
-        (SegmentType::END): break;
     }
-} [[format("format_segment")]];;
+} [[format("format_segment")]];
+
 
 fn format_display_set(auto t){
     u32 totalms = t.segments[0].header.presentationTimeStamp / 100;
@@ -204,12 +204,27 @@ fn format_display_set(auto t){
     u32 s = totalms / 1000 % 60;
     u32 m = totalms / 1000 / 60 % 60;
     u32 h = totalms / 1000 / 3600;
-    return std::format("{:01d}:{:02d}:{:02d}.{:03d} - {}", h, m, s, ms, t.segments[0].presentationCompositionSegment.compositionState);
+    return std::format("{:01d}:{:02d}:{:02d}.{:03d} - {}", h, m, s, ms, t.compositionSegment.segment.compositionState);
 };
-
+struct PGSDSHeaderSegment{
+    PGSHeader header;
+    PresentationCompositionSegment segment;
+} [[format("format_segment")]];
+SegmentType lastDSSegType;
+struct PGSDSDataSegment{
+    PGSHeader header;
+    lastDSSegType = header.segmentType;
+    match(header.segmentType){
+        (0x14): PaletteDefinitionSegment paletteDefinitionSegment;
+        (0x15): ObjectDefinitionSegment<header.segmentSize> objectDefinitionSegment;
+        (0x17): WindowDefinitionSegment windowDefinitionSegment;
+        (SegmentType::END): break;
+    }
+} [[format("format_segment")]];
 struct PGSDisplaySet{
-    PGSSegment segments[while(true)] [[inline]];
-    std::assert_warn(segments[0].header.segmentType == SegmentType::PresentationCompositionSegment, std::format("All display sets should begin with a PCS but DS at 0x{:x} started with {}", addressof(this), segments[0].header.segmentType));
+    PGSDSHeaderSegment compositionSegment;
+    PGSDSDataSegment segments[while(true)] [[inline]];
+    std::assert_warn(lastDSSegType == SegmentType::END, std::format("All display sets should end with an END segment but the display set starting at 0x{:x} ended with {}", addressof(this), lastDSSegType));
 } [[format("format_display_set")]];
 
 PGSDisplaySet displaySets[while(!std::mem::eof())] @ 0;
