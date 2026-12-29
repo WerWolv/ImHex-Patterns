@@ -199,12 +199,12 @@ struct PGSSegment{
 
 
 fn format_display_set(auto t){
-    u32 totalms = t.segments[0].header.presentationTimeStamp / 100;
-    u32 ms = totalms % 1000;
-    u32 s = totalms / 1000 % 60;
-    u32 m = totalms / 1000 / 60 % 60;
-    u32 h = totalms / 1000 / 3600;
-    return std::format("{:01d}:{:02d}:{:02d}.{:03d} - {}", h, m, s, ms, t.compositionSegment.segment.compositionState);
+    u32 totalms = t.segments[0].header.presentationTimeStamp;
+    u32 ms = totalms % 100000;
+    u32 s = totalms / 100000 % 60;
+    u32 m = totalms / 100000 / 60 % 60;
+    u32 h = totalms / 100000 / 3600;
+    return std::format("{:01d}:{:02d}:{:02d}.{:05d} - {}", h, m, s, ms, t.compositionSegment.segment.compositionState);
 };
 struct PGSDSHeaderSegment{
     PGSHeader header;
