@@ -223,7 +223,7 @@ struct PGSDSDataSegment{
 } [[format("format_segment")]];
 struct PGSDisplaySet{
     PGSDSHeaderSegment compositionSegment;
-    PGSDSDataSegment segments[while(true)] [[inline]];
+    PGSDSDataSegment segments[while(!std::mem::eof())] [[inline]];
     std::assert_warn(lastDSSegType == SegmentType::END, std::format("All display sets should end with an END segment but the display set starting at 0x{:x} ended with {}", addressof(this), lastDSSegType));
 } [[format("format_display_set")]];
 
