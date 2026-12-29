@@ -215,11 +215,14 @@ struct DirectoryEntry {
     type::Size<u32> fileLength;
 
     Frame frames[while (std::mem::read_unsigned($, 1) != FrameType::NextSection)] @ offset;
+    Frame nextSection @ addressof(frames) + sizeof(frames);
 };
 
 struct Directory {
     u32 entryCount;
-    DirectoryEntry entries[entryCount];
+    if (entryCount > 0 && entryCount <= 32) {
+        DirectoryEntry entries[entryCount];
+    }
 };
 
 DemoHeader header @ 0x00;
