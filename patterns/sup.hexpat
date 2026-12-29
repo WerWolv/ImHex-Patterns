@@ -60,13 +60,24 @@ struct PGSRLEData<auto W, auto H>{
 };
 
 
+fn format_segment_type(auto st){
+    match(st){
+        (0x14): return "PaletteDefinitionSegment";
+        (0x15): return "ObjectDefinitionSegment";
+        (0x16): return "PresentationCompositionSegment";
+        (0x17): return "WindowDefinitionSegment";
+        (0x80): return "END";
+    }
+    return "unknown";
+};
+
 enum SegmentType : u8{
     PaletteDefinitionSegment=0x14,
     ObjectDefinitionSegment=0x15,
     PresentationCompositionSegment=0x16,
     WindowDefinitionSegment=0x17,
     END=0x80
-};
+} [[format("format_segment_type")]];
 
 
 
@@ -172,6 +183,10 @@ struct PGSHeader{
     u16 segmentSize;
 };
 
+fn format_segment(auto t){
+    return t.header.segmentType;
+};
+
 struct PGSSegment{
     PGSHeader header;
     match(header.segmentType){
@@ -179,8 +194,22 @@ struct PGSSegment{
         (0x15): ObjectDefinitionSegment<header.segmentSize> objectDefinitionSegment;
         (0x16): PresentationCompositionSegment presentationCompositionSegment;
         (0x17): WindowDefinitionSegment windowDefinitionSegment;
+        (SegmentType::END): break;
     }
+} [[format("format_segment")]];;
+
+fn format_display_set(auto t){
+    u32 totalms = t.segments[0].header.presentationTimeStamp / 100;
+    u32 ms = totalms % 1000;
+    u32 s = totalms / 1000 % 60;
+    u32 m = totalms / 1000 / 60 % 60;
+    u32 h = totalms / 1000 / 3600;
+    return std::format("{:01d}:{:02d}:{:02d}.{:03d} - {}", h, m, s, ms, t.segments[0].presentationCompositionSegment.compositionState);
 };
 
+struct PGSDisplaySet{
+    PGSSegment segments[while(true)] [[inline]];
+    std::assert_warn(segments[0].header.segmentType == SegmentType::PresentationCompositionSegment, std::format("All display sets should begin with a PCS but DS at 0x{:x} started with {}", addressof(this), segments[0].header.segmentType));
+} [[format("format_display_set")]];
 
-PGSSegment pgsSegment[while(!std::mem::eof())] @ 0;
+PGSDisplaySet displaySets[while(!std::mem::eof())] @ 0;
