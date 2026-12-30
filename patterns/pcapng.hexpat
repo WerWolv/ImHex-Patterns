@@ -71,8 +71,7 @@ enum SHBType : u16 {
     EndOfOpt = 0x0,
     Hardware = 0x2,
     OS = 0x3,
-    Application = 0x4,
-    EndOfOpt = 0x0
+    Application = 0x4
 };
 
 enum IDHType : u16 {
