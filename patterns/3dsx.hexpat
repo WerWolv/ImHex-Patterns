@@ -61,7 +61,4 @@ if (header.size < 32) {
 }
 
 ExtHeader ext_header @ sizeof(header);
-
-if (ext_header.smdh_size > 0) {
-  Smdh smdh @ ext_header.smdh_offset;
-}
+Smdh smdh @ ext_header.smdh_offset;
