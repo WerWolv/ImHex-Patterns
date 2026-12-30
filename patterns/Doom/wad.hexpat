@@ -1,6 +1,8 @@
 #pragma author WerWolv
 #pragma description DOOM WAD Archive
+#pragma magic [ 49 57 41 44 ] @ 0x00
 #pragma magic [ 50 57 41 44 ] @ 0x00
+#pragma MIME application/x-doom-wad
 
 import type.magic;
 import type.size;
