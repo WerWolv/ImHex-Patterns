@@ -34,8 +34,7 @@ enum ResolutionV2 : u32 {
     EightHundredBySixHundred = 3,
     TenTwentyFourBySevenSixtyEight = 4,
     TwelveEightyByTenTwentyFour = 5,
-    ThreeTwentyByTwoForty = 6,
-    SixteenHundredByTwelveHundred = 7
+    SixteenHundredByTwelveHundred = 6
 };
 
 enum RefreshRate : u32 {
