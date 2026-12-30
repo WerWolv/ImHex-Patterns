@@ -27,6 +27,12 @@ struct header_item {
     u32 class_defs_off;
     u32 data_size;
     u32 data_off;
+
+    // DEX 041 added container metadata after the legacy header.
+    if (header_size == 0x78) {
+        u32 container_size;
+        u32 header_offset;
+    }
 };
 
 struct map_item {
@@ -173,7 +179,9 @@ struct Dex {
     field_id_item field_ids[header.field_ids_size] @ header.field_ids_off;
     method_id_item method_ids[header.method_ids_size] @ header.method_ids_off;
     class_def_item class_defs[header.class_defs_size] @ header.class_defs_off;
-    u8 data[header.data_size] @header.data_off;
+    if (header.header_size == 0x70) {
+        u8 data[header.data_size] @ header.data_off;
+    }
     map_list map_list @ header.map_off;
     u8 link_data[header.link_size] @ header.link_off;
 };
