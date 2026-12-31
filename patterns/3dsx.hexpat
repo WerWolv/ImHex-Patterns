@@ -1,6 +1,7 @@
 
 #pragma author TurtleP
 #pragma description Nintendo 3DS 3DSX
+#pragma magic [ "3DSX" ] @ 0x00
 
 import type.magic;
 
