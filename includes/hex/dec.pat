@@ -84,6 +84,16 @@ namespace auto hex::dec {
     };
 
     /**
+        Decompresses the bytes of a pattern into a section using the PKWARE Data Compression Library (DCL) "implode" algorithm, as blast.c in zlib's contrib folder does
+        @param pattern The pattern whose bytes should be decompressed
+        @param section The section to decompress the data into
+        @return The number of bytes read from the input. Data decoded before an error is kept
+    */
+    fn dcl_decompress(ref auto pattern, std::mem::Section section) {
+        return builtin::hex::dec::dcl_decompress(pattern, section);
+    };
+
+    /**
         Decodes a byte sequence into a string using a custom Thingy encoding definition
         @param bytes The bytes to decode
         @param encoding A string containing a Thingy encoding definition, e.g. as loaded through std::file
